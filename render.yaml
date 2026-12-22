@@ -1,0 +1,92 @@
+# Render.com Deployment Configuration
+# PHP 8.3 + Nginx + Laravel + PostgreSQL (Neon)
+# Root project: C:\PROJECT\cum-laravel-staging
+
+services:
+  - type: web
+    name: cum-laravel
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free
+    # Health check untuk Render
+    healthCheck:
+      httpPath: /ping
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+databases:
+  - name: neon-postgres
+    # Neon PostgreSQL connection will be injected via ENV
+    # Connection details:
+    # DATABASE_URL=postgresql://user:password@db.host:5432/Database
+    # Otomatis disediakan oleh Render PostgreSQL add-on
+
+# Environment variables yang akan diset di Render Dashboard:
+envVars:
+  - key: APP_NAME
+    value: "PT. Cipta Usaha Makmur"
+  - key: APP_ENV
+    value: "production"
+  - key: APP_DEBUG
+    value: "false"
+  - key: APP_URL
+    value: "https://cum-laravel.onrender.com"
+  - key: DB_CONNECTION
+    value: "pgsql"
+  - key: DB_HOST
+    fromSecret: neon-postgres-host
+  - key: DB_PORT
+    value: "5432"
+  - key: DB_DATABASE
+    fromSecret: neon-postgres-dbname
+  - key: DB_USERNAME
+    fromSecret: neon-postgres-user
+  - key: DB_PASSWORD
+    fromSecret: neon-postgres-password
+  - key: DB_SSLMODE
+    value: "require"
+  - key: BCRYPT_ROUNDS
+    value: "12"
+  - key: CACHE_DRIVER
+    value: "redis"
+  - key: QUEUE_CONNECTION
+    value: "sync"
+  - key: SESSION_DRIVER
+    value: "cookie"
+  - key: MAIL_DRIVER
+    value: "smtp"
+  - key: MAIL_HOST
+    value: "smtp.mailtrap.io"
+  - key: MAIL_PORT
+    value: "2525"
+  - key: MAIL_USERNAME
+    value: ""
+  - key: MAIL_PASSWORD
+    value: ""
+  - key: REDIS_HOST
+    value: "127.0.0.1"
+  - key: REDIS_PORT
+    value: "6379"
+  - key: IMAGE_WIDTH
+    value: "800"
+  - key: IMAGE_HEIGHT
+    value: "800"
+  - key: TWITTER_CLIENT_ID
+    value: ""
+  - key: TWITTER_CLIENT_SECRET
+    value: ""
+  - key: TWITTER_REDIRECT_URI
+    value: ""
+
+# Perintah build & start
+ports:
+  - port: 80
+    internalPort: 80
+    on: web
+
+# RabbitMQ atau queue setup (opsional)
+# workers:
+#   - type: worker
+#     name: queue-worker
+#     command: php artisan queue:work --sleep=3 --tries=3
